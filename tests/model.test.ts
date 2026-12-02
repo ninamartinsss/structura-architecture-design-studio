@@ -1,0 +1,11 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {initial,restore,serialize,requirement,decision} from '../lib/model';
+test('seed diagram has valid endpoints',()=>{const w=initial();assert.ok(w.edges.every(e=>w.nodes.some(n=>n.id===e.source)&&w.nodes.some(n=>n.id===e.target)));});
+test('requirement trims title',()=>assert.equal(requirement('1',' API ','Functional').title,'API'));
+test('empty requirement rejected',()=>assert.throws(()=>requirement('1',' ','Functional')));
+test('ADR requires context',()=>assert.throws(()=>decision('1','SQL','','Use SQL','Accepted')));
+test('ADR status preserved',()=>assert.equal(decision('1','SQL','Need durability','Use SQL','Accepted').status,'Accepted'));
+test('round trip',()=>assert.deepEqual(restore(serialize(initial())),initial()));
+test('invalid JSON fallback',()=>assert.deepEqual(restore('{'),initial()));
+test('unsupported version fallback',()=>assert.deepEqual(restore('{"version":2}'),initial()));
